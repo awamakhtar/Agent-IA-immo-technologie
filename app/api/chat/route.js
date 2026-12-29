@@ -69,7 +69,12 @@ export async function POST(request) {
   const data = await geminiRes.json().catch(() => null);
 
   if (!geminiRes.ok) {
-    return Response.json({ error: "Erreur API Gemini", details: data }, { status: geminiRes.status });
+    const detail = data?.error?.message || data?.[0]?.error?.message || "";
+    console.error("Erreur API Gemini", geminiRes.status, JSON.stringify(data));
+    return Response.json(
+      { error: `Erreur API Gemini (${geminiRes.status})${detail ? " : " + detail : ""}`, details: data },
+      { status: geminiRes.status }
+    );
   }
 
   const reply = data?.choices?.[0]?.message?.content;
